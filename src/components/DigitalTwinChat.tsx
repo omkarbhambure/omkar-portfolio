@@ -83,7 +83,7 @@ export default function DigitalTwinChat() {
         alignItems: 'center',
         gap: '16px'
       }}>
-        <span style={{ color: 'var(--accent-purple)' }}>04.</span> Talk to my Digital Twin
+        <span style={{ color: 'var(--accent-primary)' }}>Talk to my Digital Twin</span>
         <div style={{ flex: 1, height: '1px', background: 'var(--surface-secondary)', marginLeft: '16px' }} />
       </h2>
 
@@ -135,7 +135,7 @@ export default function DigitalTwinChat() {
                   maxWidth: '80%',
                   padding: '16px 20px',
                   borderRadius: '12px',
-                  background: msg.role === 'user' ? 'var(--surface-secondary)' : 'rgba(6, 182, 212, 0.05)',
+                  background: msg.role === 'user' ? 'var(--surface-secondary)' : 'var(--surface-primary)',
                   color: 'var(--text-primary)',
                   border: '1px solid var(--border-color)',
                   fontSize: '1rem',
@@ -169,7 +169,7 @@ export default function DigitalTwinChat() {
               <div style={{
                 padding: '16px 20px',
                 borderRadius: '12px',
-                background: 'rgba(6, 182, 212, 0.05)',
+                background: 'var(--surface-primary)',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)'
               }}>

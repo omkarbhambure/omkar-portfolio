@@ -36,7 +36,7 @@ export default function Experience() {
         alignItems: 'center',
         gap: '16px'
       }}>
-        <span style={{ color: 'var(--accent-purple)' }}>02.</span> Experience
+        <span style={{ color: 'var(--accent-primary)' }}>Experience</span>
         <div style={{ flex: 1, height: '1px', background: 'var(--surface-secondary)', marginLeft: '16px' }} />
       </h2>
 

@@ -38,7 +38,7 @@ export default function Portfolio() {
         alignItems: 'center',
         gap: '16px'
       }}>
-        <span style={{ color: 'var(--accent-purple)' }}>03.</span> Portfolio
+        <span style={{ color: 'var(--accent-primary)' }}>Portfolio</span>
         <div style={{ flex: 1, height: '1px', background: 'var(--surface-secondary)', marginLeft: '16px' }} />
       </h2>
 

@@ -23,7 +23,7 @@ export default function About() {
         alignItems: 'center',
         gap: '16px'
       }}>
-        <span style={{ color: 'var(--accent-purple)' }}>01.</span> About Me
+        <span style={{ color: 'var(--accent-primary)' }}>About Me</span>
         <div style={{ flex: 1, height: '1px', background: 'var(--surface-secondary)', marginLeft: '16px' }} />
       </h2>
 
