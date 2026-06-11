@@ -3,22 +3,28 @@ import Link from 'next/link';
 export default function Portfolio() {
   const projects = [
     {
-      title: "Enterprise RAG Pipeline",
-      description: "A highly scalable Retrieval-Augmented Generation system for internal document search.",
-      tech: ["Python", "LangChain", "pgvector", "OpenAI"],
+      title: "AI-Powered Claims Intelligence",
+      description: "Built an LLM-integrated backend system routing insurance claims through an OpenAI GPT-4o pipeline to auto-detect fraud patterns, improving precision by 41%.",
+      tech: ["Java", "Spring Boot", "OpenAI API", "Kafka", "pgvector"],
       link: "#"
     },
     {
-      title: "Real-time Transaction Engine",
-      description: "Kafka-based event-driven workflow for processing high-volume financial transactions.",
-      tech: ["Java", "Spring Boot", "Kafka", "PostgreSQL"],
+      title: "EmoSync: Emotion-Adaptive UI",
+      description: "Engineered an adaptive UI system for E-learning that alters interface components based on emotional states using facial expression and speech modulation models.",
+      tech: ["Python", "Machine Learning", "Design Psychology"],
       link: "#"
     },
     {
-      title: "AI Claims Automation",
-      description: "Intelligent document processing system to extract structured data from insurance claims.",
-      tech: ["Java", "Spring Boot", "LLMs", "AWS"],
+      title: "Visual Room Interfaces",
+      description: "Implemented a system transforming complex building sensor data into intuitive AI-generated images using Stable Diffusion for environmental insights.",
+      tech: ["Python", "Stable Diffusion", "Prompt Engineering"],
       link: "#"
+    },
+    {
+      title: "COVIDian Sentiment Visualizer",
+      description: "Developed an analytical dashboard capturing public sentiment on COVID-19 government policies with live tweet extraction and region-specific breakdowns.",
+      tech: ["React.js", "FastAPI", "AWS", "Docker"],
+      link: "https://github.com/omkarbhambure/COVIDian"
     }
   ];
 

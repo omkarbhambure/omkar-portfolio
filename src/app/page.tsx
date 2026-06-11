@@ -4,6 +4,7 @@ import About from "@/components/About";
 import Experience from "@/components/Experience";
 import Portfolio from "@/components/Portfolio";
 import Footer from "@/components/Footer";
+import DigitalTwinChat from "@/components/DigitalTwinChat";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
         <Portfolio />
       </main>
       <Footer />
+      <DigitalTwinChat />
     </>
   );
 }

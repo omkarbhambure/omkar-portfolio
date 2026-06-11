@@ -22,6 +22,7 @@ export default function Header() {
         <Link href="#about">About</Link>
         <Link href="#experience">Experience</Link>
         <Link href="#portfolio">Portfolio</Link>
+        <Link href="#chat" style={{ color: 'var(--accent-cyan)' }}>Digital Twin</Link>
       </nav>
     </header>
   );
