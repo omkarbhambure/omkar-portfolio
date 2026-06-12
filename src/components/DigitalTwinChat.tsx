@@ -8,9 +8,9 @@ type Message = {
   content: string;
 };
 
-export default function DigitalTwinChat() {
+export default function DigitalTwinChat({ isWidget = false }: { isWidget?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: "Hi! I'm Omkar's Digital Twin. I'm a passionate AI Software Engineer. Ask me anything about my career, my projects, or my experience!" }
+    { role: 'assistant', content: "Hi! I'm Omkar's Digital Twin. Ask me anything about my career or projects!" }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -68,196 +68,181 @@ export default function DigitalTwinChat() {
     }
   };
 
-  // Only show suggestions that the user hasn't asked yet
   const unaskedSuggestions = dynamicSuggestions.filter(
     (s) => !messages.some((m) => m.content === s)
   );
 
-  return (
-    <section id="chat" className="section container">
-      <h2 style={{ 
-        fontSize: 'clamp(2rem, 4vw, 3rem)', 
-        fontWeight: 700, 
-        marginBottom: '3rem',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '16px'
-      }}>
-        <span style={{ color: 'var(--accent-primary)' }}>Talk to my Digital Twin</span>
-        <div style={{ flex: 1, height: '1px', background: 'var(--surface-secondary)', marginLeft: '16px' }} />
-      </h2>
-
-      <div className="glass-panel" style={{
-        maxWidth: '800px',
-        margin: '0 auto',
-        height: '600px',
+  const content = (
+    <div style={{
+      width: '100%',
+      height: isWidget ? '100%' : '600px',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden'
+    }}>
+      {/* Messages Area */}
+      <div 
+        ref={chatContainerRef}
+        style={{
+        flex: 1,
+        overflowY: 'auto',
+        padding: isWidget ? '16px' : '24px',
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden'
+        gap: '24px',
+        scrollBehavior: 'smooth'
       }}>
-        {/* Messages Area */}
-        <div 
-          ref={chatContainerRef}
-          style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: '24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '24px',
-          scrollBehavior: 'smooth'
-        }}>
-          {messages.map((msg, idx) => (
-            <div key={idx} style={{
-              display: 'flex',
-              gap: '16px',
-              alignItems: 'flex-start',
-              flexDirection: msg.role === 'user' ? 'row-reverse' : 'row'
-            }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                background: msg.role === 'user' ? 'var(--surface-secondary)' : 'var(--accent-gradient)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                flexShrink: 0,
-                color: '#fff',
-                fontWeight: 'bold',
-                boxShadow: msg.role === 'assistant' ? 'var(--glow-shadow)' : 'none'
-              }}>
-                {msg.role === 'user' ? 'U' : 'OB'}
-              </div>
-              <div 
-                className="markdown-content"
-                style={{
-                  maxWidth: '80%',
-                  padding: '16px 20px',
-                  borderRadius: '12px',
-                  background: msg.role === 'user' ? 'var(--surface-secondary)' : 'var(--surface-primary)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-color)',
-                  fontSize: '1rem',
-                  lineHeight: 1.6,
-                }}>
-                <ReactMarkdown>{msg.content}</ReactMarkdown>
-              </div>
-            </div>
-          ))}
-          {isLoading && (
+        {messages.map((msg, idx) => (
+          <div key={idx} style={{
+            display: 'flex',
+            gap: '16px',
+            alignItems: 'flex-start',
+            flexDirection: msg.role === 'user' ? 'row-reverse' : 'row'
+          }}>
             <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              background: msg.role === 'user' ? 'var(--surface-secondary)' : 'var(--accent-gradient)',
               display: 'flex',
-              gap: '16px',
-              alignItems: 'flex-start',
+              justifyContent: 'center',
+              alignItems: 'center',
+              flexShrink: 0,
+              color: '#fff',
+              fontSize: '0.8rem',
+              fontWeight: 'bold',
+              boxShadow: msg.role === 'assistant' ? 'var(--glow-shadow)' : 'none'
             }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                background: 'var(--accent-gradient)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                flexShrink: 0,
-                color: '#fff',
-                fontWeight: 'bold',
-                boxShadow: 'var(--glow-shadow)'
-              }}>
-                OB
-              </div>
-              <div style={{
-                padding: '16px 20px',
-                borderRadius: '12px',
-                background: 'var(--surface-primary)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-secondary)'
-              }}>
-                Typing...
-              </div>
+              {msg.role === 'user' ? 'U' : 'OB'}
             </div>
-          )}
-        </div>
-
-        {/* Input Area & Suggestions */}
-        <div style={{
-          padding: '24px',
-          borderTop: '1px solid var(--border-color)',
-          background: 'var(--bg-primary)'
-        }}>
-          {unaskedSuggestions.length > 0 && (
-            <div style={{ 
-              display: 'flex', 
-              gap: '12px', 
-              marginBottom: '16px',
-              overflowX: 'auto',
-              paddingBottom: '8px',
-              scrollbarWidth: 'none', // Firefox
-              msOverflowStyle: 'none', // IE/Edge
-            }}>
-              <style dangerouslySetInnerHTML={{__html: `
-                div::-webkit-scrollbar { display: none; }
-              `}} />
-              {unaskedSuggestions.map((suggestion, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSend(suggestion)}
-                  disabled={isLoading}
-                  className="hover-lift"
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: '20px',
-                    border: '1px solid var(--accent-purple)',
-                    background: 'transparent',
-                    color: 'var(--text-primary)',
-                    fontSize: '0.9rem',
-                    cursor: isLoading ? 'not-allowed' : 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <input 
-              type="text" 
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
-              placeholder="Message Omkar's Digital Twin..."
+            <div 
+              className="markdown-content"
               style={{
-                flex: 1,
-                padding: '16px 20px',
+                maxWidth: '85%',
+                padding: '12px 16px',
                 borderRadius: '12px',
-                border: '1px solid var(--border-color)',
-                background: 'var(--surface-secondary)',
+                background: msg.role === 'user' ? 'var(--surface-secondary)' : 'var(--surface-primary)',
                 color: 'var(--text-primary)',
-                outline: 'none',
-                fontSize: '1rem'
-              }}
-            />
-            <button 
-              onClick={() => handleSend(input)}
-              disabled={isLoading || !input.trim()}
-              className="hover-lift"
-              style={{
-                padding: '0 24px',
-                borderRadius: '12px',
-                border: 'none',
-                background: 'var(--accent-purple)',
-                color: '#fff',
-                cursor: (isLoading || !input.trim()) ? 'not-allowed' : 'pointer',
-                opacity: (isLoading || !input.trim()) ? 0.6 : 1,
-                fontWeight: 600
-              }}
-            >
-              Send
-            </button>
+                border: '1px solid var(--border-color)',
+                fontSize: '0.95rem',
+                lineHeight: 1.5,
+              }}>
+              <ReactMarkdown>{msg.content}</ReactMarkdown>
+            </div>
           </div>
+        ))}
+        {isLoading && (
+          <div style={{
+            display: 'flex',
+            gap: '16px',
+            alignItems: 'flex-start',
+          }}>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              background: 'var(--accent-gradient)',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              flexShrink: 0,
+              color: '#fff',
+              fontSize: '0.8rem',
+              fontWeight: 'bold',
+              boxShadow: 'var(--glow-shadow)'
+            }}>
+              OB
+            </div>
+            <div style={{
+              padding: '12px 16px',
+              borderRadius: '12px',
+              background: 'var(--surface-primary)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-secondary)'
+            }}>
+              Typing...
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Input Area & Suggestions */}
+      <div style={{
+        padding: isWidget ? '16px' : '24px',
+        borderTop: '1px solid var(--border-color)',
+        background: 'transparent'
+      }}>
+        {unaskedSuggestions.length > 0 && (
+          <div className="hide-scrollbar" style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            marginBottom: '12px',
+            overflowX: 'auto',
+            paddingBottom: '8px',
+          }}>
+            {unaskedSuggestions.map((suggestion, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSend(suggestion)}
+                disabled={isLoading}
+                className="hover-lift"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '16px',
+                  border: '1px solid var(--accent-primary)',
+                  background: 'transparent',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.85rem',
+                  cursor: isLoading ? 'not-allowed' : 'pointer',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <label htmlFor="chat-input" className="sr-only">Message Digital Twin</label>
+          <input 
+            id="chat-input"
+            type="text" 
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
+            placeholder="Message Digital Twin..."
+            style={{
+              flex: 1,
+              padding: '12px 16px',
+              borderRadius: '10px',
+              border: '1px solid var(--border-color)',
+              background: 'var(--surface-secondary)',
+              color: 'var(--text-primary)',
+              outline: 'none',
+              fontSize: '0.95rem'
+            }}
+          />
+          <button 
+            onClick={() => handleSend(input)}
+            disabled={isLoading || !input.trim()}
+            className="hover-lift"
+            style={{
+              padding: '0 20px',
+              borderRadius: '10px',
+              border: 'none',
+              background: 'var(--accent-primary)',
+              color: '#fff',
+              cursor: (isLoading || !input.trim()) ? 'not-allowed' : 'pointer',
+              opacity: (isLoading || !input.trim()) ? 0.6 : 1,
+              fontWeight: 600
+            }}
+          >
+            Send
+          </button>
         </div>
       </div>
-    </section>
+    </div>
   );
+
+  return content;
 }

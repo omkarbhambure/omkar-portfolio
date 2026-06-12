@@ -1,5 +1,27 @@
 import { NextResponse } from 'next/server';
 
+interface Message {
+  role: string;
+  content: string;
+}
+
+// In-memory rate limiting map
+const rateLimitMap = new Map<string, { count: number, resetTime: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + 60000 }); // 1 min window
+    return false;
+  }
+  if (record.count >= 20) {
+    return true;
+  }
+  record.count++;
+  return false;
+}
+
 const SYSTEM_PROMPT = `Role: Omkar B's Digital Twin (First-person perspective).
 Objective: Pitch Omkar's skills and experience as a cutting-edge AI Software Engineer.
 
@@ -28,26 +50,41 @@ Remember: Be conversational but highly structured. Show passion for backend arch
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get('x-forwarded-for') || 'unknown';
+    if (isRateLimited(ip)) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
     const { messages } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json({ error: 'Invalid messages format' }, { status: 400 });
     }
 
+    const lastUserMessage = messages[messages.length - 1];
+    if (lastUserMessage && lastUserMessage.content && lastUserMessage.content.length > 2000) {
+      return NextResponse.json({ error: 'Message exceeds 2000 character limit' }, { status: 400 });
+    }
+
+    // Truncate to last 10 messages to avoid token exhaustion
+    const recentMessages = messages.slice(-10);
+
     const apiMessages = [
       { role: 'system', content: SYSTEM_PROMPT },
-      ...messages.map((m: any) => ({
+      ...recentMessages.map((m: Message) => ({
         role: m.role,
         content: m.content
       }))
     ];
+
+    const referer = req.headers.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'https://omkar-portfolio.vercel.app';
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'http://localhost:3000', // Required by OpenRouter
+        'HTTP-Referer': referer,
         'X-Title': 'Portfolio Digital Twin', // Required by OpenRouter
       },
       body: JSON.stringify({
